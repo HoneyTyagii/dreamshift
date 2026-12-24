@@ -12,6 +12,8 @@ The picker and agent cards share the phrase reader and resolver. A date without 
 
 A full stop right after a letter is dropped before reading (`readReminder` in `web/reminder-phrase.ts`): it ends a short form ("2 Std.", "10 Min.", "Dec.") or the phrase ("tomorrow."). After a digit it stays the time's or date's own ("9.30", "24.12."). Test in `web/when.test.ts`.
 
+Arabic-Indic digits (U+0660 to U+0669) and Persian digits (U+06F0 to U+06F9) read as the ASCII digits they name (`asciiDigits` in `web/reminder-phrase.ts`, applied at the start of `readReminder` and in `suggestWhen` in `web/when.ts`), so a time typed from an Arabic or Persian keyboard ("١٧:٣٠", "۱۷:۳۰", "in ١٥ minutes") gives the same reading and suggestions as its ASCII form, mixed digits included. Invalid times stay invalid. Test in `web/when.test.ts`.
+
 When a conversation rewind hides the latest `remind` activity row, `patchEvent` in `server/store.ts` clears the timer and its agent follow-up together. A reminder set before the rewind point stays, as does a plain reminder that only brings the chat back. Restoring code alone hides no rows. Tests in `server/remind.test.ts`.
 
 An agent reads a task's reminder on the owner's clock too: `list_tasks` shows it with `timeLabel` in `personZone`, the way it writes one, never as a UTC time without its zone, which read as the person's own (tested in `server/runner.test.ts`).

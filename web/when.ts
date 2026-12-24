@@ -1,4 +1,4 @@
-import { NUMBERS, REL_UNITS, readReminder, resolveReminder, type ReminderContext } from './reminder-phrase.ts';
+import { NUMBERS, REL_UNITS, asciiDigits, readReminder, resolveReminder, type ReminderContext } from './reminder-phrase.ts';
 
 // Free-text times for Remind (H), like Superhuman: "2 days", "in 3 hours", "tomorrow morning", "fri 3pm",
 // "next week", "weekend", "dec 24", "24.12. 9". Pure, tested in when.test.ts.
@@ -74,7 +74,7 @@ const hourLabel = (h: number, ap: 'am' | 'pm') => `${h} ${ap.toUpperCase()}`;
 
 /** What the person may mean, best first; empty when nothing fits. */
 export function suggestWhen(text: string, nowMs = Date.now(), max = 8): Suggestion[] {
-  const s = text.trim().toLowerCase().replace(/\s+/g, ' ');
+  const s = asciiDigits(text.trim().toLowerCase().replace(/\s+/g, ' '));
   if (!s) return [];
   const now = new Date(nowMs);
   const out: Suggestion[] = [];

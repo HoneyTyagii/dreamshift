@@ -323,6 +323,26 @@ test('times and dates', () => {
   assert.equal(parseWhen('', NOW), null);
 });
 
+test('Arabic-Indic and Persian digits read like the ASCII digits they name', () => {
+  const arabicIndic = (s: string) => s.replace(/[0-9]/g, (digit) => String.fromCharCode(0x0660 + Number(digit)));
+  const persian = (s: string) => s.replace(/[0-9]/g, (digit) => String.fromCharCode(0x06f0 + Number(digit)));
+  for (const digits of [arabicIndic, persian]) {
+    for (const s of ['17:30', 'in 15 minutes', '2 days', 'tomorrow 9:00', 'dec 24', '24.12. 9:00', 'fri 3', '3pm', '1.5 hours', '1,5 hours', '+2h']) {
+      assert.equal(parseWhen(digits(s), NOW), parseWhen(s, NOW), s);
+    }
+    assert.deepEqual(suggestWhen(digits('in 15 minutes'), NOW), suggestWhen('in 15 minutes', NOW));
+    assert.deepEqual(suggestWhen(digits('fri 3'), NOW), suggestWhen('fri 3', NOW));
+    assert.deepEqual(suggestWhen(digits('17:30'), NOW), suggestWhen('17:30', NOW));
+    // Invalid times stay invalid, in these digits too.
+    assert.equal(parseWhen(digits('tomorrow 25:00'), NOW), null);
+    assert.equal(parseWhen(digits('17:60'), NOW), null);
+  }
+  // Mixed ASCII and non-ASCII digits name the same number.
+  assert.equal(parseWhen('1\u0665 minutes', NOW), NOW + 15 * 60_000);
+  assert.equal(parseWhen('\u06f1\u0665 minutes', NOW), NOW + 15 * 60_000);
+  assert.equal(remindAtOf('\u0662\u0660\u0662\u0666-\u0661\u0661-\u0662\u0664T09:00:00Z', NOW), Date.parse('2026-11-24T09:00:00Z'));
+});
+
 test('a duration, a calendar date with a clock, and a selected hour keep their meaning', () => {
   const beforeSpring = Date.parse('2027-03-27T22:30:00Z'); // 23:30 in Berlin
   const berlin = { timeZone: 'Europe/Berlin' };

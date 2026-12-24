@@ -2,6 +2,14 @@ import { instantOf, wallOf } from './wallclock.ts';
 
 const DAY = 86_400_000;
 
+/** Arabic-Indic (U+0660 to U+0669) and Persian (U+06F0 to U+06F9) digits name the same numbers as ASCII digits:
+ * a time typed from an Arabic or Persian keyboard reads like its ASCII form. */
+export const asciiDigits = (s: string) =>
+  s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (ch) => {
+    const code = ch.charCodeAt(0);
+    return String(code <= 0x0669 ? code - 0x0660 : code - 0x06f0);
+  });
+
 const WEEKDAYS: [RegExp, number][] = [
   [/^(sun(day)?|so(nntag)?)$/, 0],
   [/^(mon(day)?|mo(ntag)?)$/, 1],
@@ -171,7 +179,7 @@ function relativeReminder({ amount, unit }: Quantity, time?: ClockTime): Reminde
 
 /** Recognize the words without consulting today's date, the system clock or a time zone. */
 export function readReminder(text: string): Reminder | null {
-  let s = text.trim();
+  let s = asciiDigits(text.trim());
   if (!s) return null;
   if (s.startsWith('+')) {
     const plus = s.match(/^\+\s*(\d+(?:\.\d+)?)\s*(m|min|h|d|w)$/i);
