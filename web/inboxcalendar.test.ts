@@ -96,6 +96,16 @@ test('joinLink: Hindi, Urdu and Arabic punctuation after a meeting link stays ou
   }
 });
 
+test('joinLink: invisible direction marks after a meeting link stay outside it', () => {
+  const zoom = 'https://us02web.zoom.us/j/123456789?pwd=a%2Bb';
+  assert.equal(joinLink({ location: `\u0627\u0646\u0636\u0645 \u200e${zoom}\u200f\u060c \u0627\u0644\u0622\u0646` })?.url, zoom);
+  assert.equal(joinLink({ urls: [`\u2066${zoom}\u2069.`] })?.url, zoom);
+  for (const mark of ['\u061c', '\u200e', '\u200f', '\u202a', '\u202b', '\u202c', '\u202d', '\u202e', '\u2066', '\u2067', '\u2068', '\u2069']) {
+    assert.equal(joinLink({ location: `${zoom}${mark}` })?.url, zoom);
+    assert.equal(joinLink({ urls: [`${zoom}${mark}.`] })?.url, zoom);
+  }
+});
+
 test('joinLink: accept mixed-case HTTPS in locations and descriptions without changing the URL', () => {
   const url = 'HTTPS://us02web.zoom.us/j/123456789?pwd=AbC';
   assert.deepEqual(joinLink({ location: `Room 2: ${url}.` }), { url, kind: 'zoom' });
