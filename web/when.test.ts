@@ -465,3 +465,39 @@ test('"at 17h" and "um 17h" are the time 17:00, "17h" and "in 17h" stay a durati
   assert.equal(parseWhen('at 17h tomorrow', now), new Date(2026, 6, 16, 17, 0).getTime());
   for (const s of ['17h', 'in 17h']) assert.equal(parseWhen(s, now), now + 17 * 3600_000, s);
 });
+
+test('a time with h minutes: "at 17h30" is on the clock, "1h30" is a duration', () => {
+  // With a day or "at"/"um" the h form is the clock time, as "17:30" and "17h" are.
+  for (const [query, time] of [
+    ['at 17h30', d(2026, 11, 20, 17, 30)],
+    ['um 17h30', d(2026, 11, 20, 17, 30)],
+    ['tomorrow 9h30', d(2026, 11, 21, 9, 30)],
+    ['morgen 9h30', d(2026, 11, 21, 9, 30)],
+    ['tomorrow at 9h30', d(2026, 11, 21, 9, 30)],
+    ['9h30 tomorrow', d(2026, 11, 21, 9, 30)],
+    ['fri 17h30', d(2026, 11, 27, 17, 30)],
+    ['9h30pm', d(2026, 11, 20, 21, 30)],
+  ] as const) {
+    assert.equal(parseWhen(query, NOW), time, query);
+    assert.equal(suggestWhen(query, NOW)[0]?.at, time, query);
+  }
+  // On its own or after "in" the compact form is a duration, like "1h 30m".
+  for (const [query, time] of [
+    ['1h30', NOW + 90 * 60_000],
+    ['in 1h30', NOW + 90 * 60_000],
+    ['2h45', NOW + (2 * 60 + 45) * 60_000],
+    ['17h30', NOW + (17 * 60 + 30) * 60_000],
+  ] as const) {
+    assert.equal(parseWhen(query, NOW), time, query);
+    assert.equal(suggestWhen(query, NOW)[0]?.at, time, query);
+  }
+  // The neighbors keep their meaning, and a clock time past its range is no time.
+  assert.equal(parseWhen('at 17h', NOW), d(2026, 11, 20, 17));
+  assert.equal(parseWhen('17h', NOW), NOW + 17 * H);
+  assert.equal(parseWhen('1h 30', NOW), null);
+  for (const query of ['at 25h30', 'tomorrow 25h30', 'at 17h60', '17h5']) assert.equal(parseWhen(query, NOW), null, query);
+  // "tomorrow 9h30" offers the afternoon row with a label that names its time.
+  const rows = suggestWhen('tomorrow 9h30', NOW);
+  assert.deepEqual(rows.map((r) => r.at), [d(2026, 11, 21, 9, 30), d(2026, 11, 21, 21, 30)]);
+  for (const row of rows) assert.equal(parseWhen(row.label, NOW), row.at, row.label);
+});

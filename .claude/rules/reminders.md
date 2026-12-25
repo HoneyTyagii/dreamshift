@@ -12,6 +12,8 @@ The picker and agent cards share the phrase reader and resolver. A date without 
 
 A full stop right after a letter is dropped before reading (`readReminder` in `web/reminder-phrase.ts`): it ends a short form ("2 Std.", "10 Min.", "Dec.") or the phrase ("tomorrow."). After a digit it stays the time's or date's own ("9.30", "24.12."). Test in `web/when.test.ts`.
 
+An `h` between hour and minutes reads like `:` or `.` in a clock time ("at 17h30", "tomorrow 9h30", `readClock` in `web/reminder-phrase.ts`), and the compact form on its own or after `in` ("1h30", "in 1h30") is a duration of an hour and a half, like "1h 30m". After `at` or `um` the compact form stays a clock time, as "at 17h" is 17:00 while "17h" alone is 17 hours from now. Test in `web/when.test.ts`.
+
 When a conversation rewind hides the latest `remind` activity row, `patchEvent` in `server/store.ts` clears the timer and its agent follow-up together. A reminder set before the rewind point stays, as does a plain reminder that only brings the chat back. Restoring code alone hides no rows. Tests in `server/remind.test.ts`.
 
 An agent reads a task's reminder on the owner's clock too: `list_tasks` shows it with `timeLabel` in `personZone`, the way it writes one, never as a UTC time without its zone, which read as the person's own (tested in `server/runner.test.ts`).
