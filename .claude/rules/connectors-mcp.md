@@ -19,7 +19,7 @@ paths:
   - "server/mcpproxylistchanged.test.ts"
 ---
 
-The proxy cache lifetime belongs to the lists too. Opening a connection must not extend it. A new cache period starts with empty lists, and a malformed entry is a cache miss. Cache keys exclude rotating auth header values and token-renewal timestamps (while upstream connection keys still include them), `pruneCache` keeps only the newest hashed entry per connector prefix, and `mcp-cache.json` loads and saves asynchronously (parsing oversized legacy files off the main thread). Tests in `server/mcpproxy.test.ts`.
+The proxy cache lifetime belongs to the lists too. Opening a connection must not extend it. A new cache period starts with empty lists, and a malformed entry is a cache miss. Cache keys exclude rotating auth header values and token-renewal timestamps (while upstream connection keys still include them), `pruneCache` keeps only the newest hashed entry per connector prefix, and `mcp-cache.json` loads and saves asynchronously (parsing oversized legacy files off the main thread). Tests in `server/mcpproxy.test.ts`. A list call that started before a `list_changed` (the epoch in `listEpochs`) still answers its caller, but its answer is not cached over the invalidation. Test in `server/mcpproxylistchanged.test.ts`.
 
 A remote connector that answers 404 for the shared connection's session (it restarted or expired it) gets a new connection and the request once more (`request` in `mcpproxy.ts`, test `server/mcpproxysession.test.ts`).
 
